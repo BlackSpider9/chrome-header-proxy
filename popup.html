@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>Proxy &amp; Header 控制台 -GX</title>
+<style>
+  body{width:300px;margin:0;padding:14px;font:13px/1.5 -apple-system,"Segoe UI","PingFang SC",sans-serif;color:#1f2328}
+  h1{font-size:14px;margin:0 0 10px}
+  h1 .brand{color:#9ca3af;font-weight:500}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;gap:10px;cursor:help;border-radius:6px}
+  .row:hover{background:#f3f4f6}
+  .k{color:#6b7280;white-space:nowrap}
+  .row.active{background:#eef4ff}
+  select{font:inherit;padding:5px 6px;border:1px solid #d1d5db;border-radius:7px;max-width:170px}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #d1d5db;background:#fff;padding:7px}
+  button.primary{width:100%;margin-top:10px}
+  .on{color:#047857;font-weight:600}.off{color:#b91c1c;font-weight:600}
+  .err{color:#b91c1c;font-size:12px;margin-top:6px}
+  .hint{color:#6b7280;font-size:11.5px;margin-top:8px}
+  .tip{display:none;margin-top:10px;background:#111827;color:#f9fafb;border-radius:9px;padding:9px 10px;font-size:11.5px;line-height:1.55;max-height:200px;overflow:auto}
+  .tip.show{display:block}
+  .tip .ttl{color:#93c5fd;font-weight:600;margin-bottom:4px}
+  .tip .tline{padding:1px 0;word-break:break-all}
+  .tip .tline.dim{color:#9ca3af}
+  .tip .tline.bad{color:#fca5a5}
+  .tip .tline.good{color:#86efac}
+  .val{display:flex;align-items:center;gap:8px}
+  button.sw{padding:2px 9px;font-size:11.5px;line-height:1.5;border-radius:999px;border:1px solid #d1d5db;background:#f3f4f6;color:#6b7280;font-weight:600}
+  button.sw.on{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+</style></head><body>
+<h1>Proxy &amp; Header 控制台 <span class="brand">-GX</span></h1>
+<div class="row" data-tip="profile"><span class="k">方案</span><select id="profile"></select></div>
+<div class="row" data-tip="state"><span class="k">状态</span><span id="state">—</span></div>
+<div class="row" data-tip="req"><span class="k">请求头</span><span id="req">—</span></div>
+<div class="row" data-tip="resp"><span class="k">响应头</span><span id="resp">—</span></div>
+<div class="row" data-tip="redirect"><span class="k">资源代理</span>
+  <span class="val"><span id="redirect">—</span><button type="button" class="sw" id="redirectToggle" title="资源代理开关：只控制是否走 URL 替换">—</button></span></div>
+<div class="row" data-tip="off"><span class="k">失效规则</span><span id="off">—</span></div>
+<div class="row" data-tip="proxy"><span class="k">代理</span><span id="proxy">—</span></div>
+<button id="toggle">停用</button>
+<button class="primary" id="open">打开设置</button>
+<div class="err" id="err"></div>
+<div class="tip" id="tip"></div>
+<div class="hint">鼠标移到任意一行可查看配置明细；切换方案、启停与资源代理开关会立即生效，已打开的页面需刷新。</div>
+<script src="shared.js"></script>
+<script src="popup.js"></script>
+</body></html>

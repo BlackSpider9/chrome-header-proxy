@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Proxy & Header 控制台 -GX",
+  "version": "3.7.0",
+  "description": "多方案配置（可复制）：浏览器代理、请求头/响应头修改、资源代理（URL 替换 / Map Local，正则占位、自动处理跨域、独立开关），规则可单独启停并带备注，支持一键添加项目环境头。",
+  "minimum_chrome_version": "106",
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "proxy"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Proxy & Header 控制台 -GX",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-gray-16.png",
+      "32": "icons/icon-gray-32.png",
+      "48": "icons/icon-gray-48.png",
+      "128": "icons/icon-gray-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-gray-16.png",
+    "32": "icons/icon-gray-32.png",
+    "48": "icons/icon-gray-48.png",
+    "128": "icons/icon-gray-128.png"
+  }
+}

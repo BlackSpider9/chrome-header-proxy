@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>Proxy &amp; Header 控制台 -GX</title>
+<style>
+  body{font:14px/1.6 -apple-system,"Segoe UI",Roboto,"PingFang SC",sans-serif;margin:0;padding:24px;background:#f5f6f8;color:#1f2328}
+  .wrap{max-width:880px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  h1 .brand{color:#9ca3af;font-weight:500}
+  .sub{color:#6b7280;margin-bottom:20px;font-size:13px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  label{display:block;font-size:13px;color:#4b5563;margin-bottom:4px}
+  input,select{font:inherit;padding:7px 9px;border:1px solid #d1d5db;border-radius:8px;background:#fff;box-sizing:border-box}
+  input[type=text],input[type=number]{width:100%}
+  .row{display:grid;grid-template-columns:auto .8fr 1fr 1.4fr .8fr 34px;gap:8px;align-items:center;margin-bottom:12px}
+  .row.head{color:#6b7280;font-size:12px;margin-bottom:6px}
+  .row .h-note{grid-column:2 / 7}
+  .row .h-note input{font-size:13px;padding:5px 9px;color:#4b5563;background:#fafafa}
+  .row input[type=checkbox]{width:16px;height:16px;margin:0;cursor:pointer}
+  .offrow input:not([type=checkbox]),.offrow select{opacity:.45}
+  .offrow .h-note input{font-style:italic}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #d1d5db;background:#fff;padding:7px 14px}
+  button.primary{background:#1a73e8;border-color:#1a73e8;color:#fff;font-weight:500}
+  button.danger{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+  button.mini{padding:5px 10px;font-size:13px}
+  .del{padding:4px 0;line-height:1}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+  .hint{color:#6b7280;font-size:12px;margin-top:6px}
+  #msg{font-size:13px;min-height:20px}
+  .ok{color:#047857}.bad{color:#b91c1c}.warn{color:#b45309}
+  .switch{display:flex;align-items:center;gap:8px;font-size:13px;color:#111827}
+  .switch input{width:auto}
+  .profiles{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .profiles select{min-width:200px}
+  .issues{margin:10px 0 0;padding-left:18px;font-size:12.5px}
+  .issues li{margin:2px 0}
+  .h2btns{display:flex;gap:8px;align-items:center}
+  button.env{background:#eef4ff;border-color:#c7dbff;color:#1a56db;font-weight:500}
+  textarea{font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box;width:100%;min-height:150px;resize:vertical;background:#fff;color:#111827}
+  textarea.bad{border-color:#fca5a5;background:#fffafa}
+  .rlist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .rrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;background:#fafafa;border:1px solid #eef0f3;border-radius:8px;padding:7px 10px}
+  .rrow code{background:#f3f4f6;border-radius:4px;padding:1px 5px;font-size:12px;word-break:break-all}
+  .rrow.offrow{opacity:.55}
+  .rrow .rdesc{color:#6b7280}
+  .rrow .arrow{color:#9ca3af}
+  .mask{position:fixed;inset:0;background:rgba(17,24,39,.42);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .mask.show{display:flex}
+  .dialog{background:#fff;border-radius:14px;width:100%;max-width:420px;padding:20px;box-shadow:0 18px 48px rgba(15,23,42,.22)}
+  .dialog h3{font-size:16px;margin:0 0 4px}
+  .dialog .dsub{font-size:12.5px;color:#6b7280;margin-bottom:16px}
+  .dialog .field{margin-bottom:14px}
+  .dialog .field input[type=text]{width:100%}
+  .dialog code{background:#f3f4f6;border-radius:4px;padding:1px 5px;font-size:12px}
+  .dialog .dmsg{font-size:12.5px;min-height:18px;color:#b91c1c}
+  .dialog .dactions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+</style></head><body>
+<div class="wrap">
+  <h1>Proxy &amp; Header 控制台 <span class="brand">-GX</span></h1>
+  <div class="sub">多方案配置 · 请求头与响应头修改 · 浏览器代理（MV3 · declarativeNetRequest）</div>
+
+  <div class="card">
+    <h2>配置方案</h2>
+    <div class="profiles">
+      <select id="profileSelect"></select>
+      <button class="mini" id="newProfile">新建</button>
+      <button class="mini" id="copyProfile">复制</button>
+      <button class="mini" id="renameProfile">重命名</button>
+      <button class="mini danger" id="deleteProfile">删除</button>
+      <button class="mini" id="exportBtn">导出 JSON</button>
+      <button class="mini" id="importBtn">导入 JSON</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    </div>
+    <div class="hint">切换方案会立即生效；每个方案有独立的开关、请求头规则、资源代理开关和代理设置。「复制」会基于当前方案（含未保存的修改）创建一份副本并切换过去。</div>
+  </div>
+
+  <div class="card">
+    <h2>总开关</h2>
+    <label class="switch"><input type="checkbox" id="enabled"> 启用当前方案的请求头规则与代理</label>
+  </div>
+
+  <div class="card">
+    <h2><span>请求头 / 响应头规则</span><span class="h2btns"><button class="mini env" id="addEnv">+ 添加项目环境</button><button class="mini" id="addHeader">+ 添加一行</button></span></h2>
+    <div class="row head">
+      <div>生效</div><div>目标</div><div>名称（Name）</div><div>值（Value）</div><div>动作</div><div></div>
+    </div>
+    <div id="headerList"></div>
+    <div style="margin-top:12px">
+      <label for="urlFilter">URL 过滤（declarativeNetRequest 语法，留空匹配全部 http 请求）</label>
+      <input type="text" id="urlFilter" placeholder="|http   或   ||api.example.com  或   /v1/">
+      <div class="hint">示例：<code>||example.com</code> 只匹配该域名；<code>|https://api.x.com/v2</code> 前缀匹配。</div>
+    </div>
+    <ul class="issues" id="issues"></ul>
+  </div>
+
+  <div class="card">
+    <h2><span>浏览器资源代理（URL 替换 / Map Local）</span><span class="h2btns"><label class="switch" title="只控制是否走资源代理，不影响请求头规则和网络代理"><input type="checkbox" id="redirectEnabled"> 启用资源代理</label><button class="mini" id="redirectSample">填入示例</button><button class="mini" id="redirectFormat">格式化</button></span></h2>
+    <div class="hint" style="margin-top:-4px">开关只决定是否下发下面的 URL 替换规则；关掉后请求头 / 响应头规则与网络代理仍照常生效。</div>
+    <div class="hint" style="margin-top:0">
+      JSON 数组，元素属性 <code>from</code> 与 <code>to</code>。<code>from</code> 是正则表达式（匹配完整 URL），<code>to</code> 是替换后的地址，用 <code>\1</code> 或 <code>$1</code> 引用 from 中的捕获组占位。<br>
+      可选字段：<code>enabled</code>（默认 true，可单条失效）、<code>cors</code>（默认 true，跨域时自动给目标地址补 CORS 响应头）、<code>description</code>（备注）。
+    </div>
+    <textarea id="redirectsJson" spellcheck="false" placeholder="[]"></textarea>
+    <div class="hint" id="redirectSummary"></div>
+    <div class="rlist" id="redirectList"></div>
+    <ul class="issues" id="redirectIssues"></ul>
+    <div class="hint">跨域说明：重定向后浏览器按目标地址做 CORS 校验，扩展会自动给目标响应补 <code>Access-Control-Allow-Origin: *</code>、<code>Access-Control-Allow-Headers: *</code> 等头。但带自定义头或非简单请求的 fetch 仍会先发 OPTIONS 预检，预检必须由目标服务器自己放行，扩展无法伪造响应。</div>
+  </div>
+
+  <div class="card">
+    <h2>代理设置</h2>
+    <div class="grid2">
+      <div>
+        <label for="proxyMode">模式</label>
+        <select id="proxyMode" style="width:100%">
+          <option value="none">不使用代理（系统默认 / 直连）</option>
+          <option value="fixed">固定代理服务器</option>
+        </select>
+      </div>
+      <div>
+        <label for="proxyScheme">协议</label>
+        <select id="proxyScheme" style="width:100%">
+          <option value="http">HTTP / HTTPS</option>
+          <option value="socks4">SOCKS4</option>
+          <option value="socks5">SOCKS5</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:12px">
+      <div><label for="proxyHost">主机</label><input type="text" id="proxyHost" placeholder="127.0.0.1"></div>
+      <div><label for="proxyPort">端口</label><input type="number" id="proxyPort" placeholder="8080"></div>
+      <div><label for="proxyBypass">绕过列表（逗号分隔）</label><input type="text" id="proxyBypass" placeholder="localhost,127.0.0.1"></div>
+    </div>
+    <ul class="issues" id="proxyIssues"></ul>
+    <div class="hint">代理在浏览器全局生效，与系统代理可能存在冲突；关掉总开关即恢复直连。</div>
+  </div>
+
+  <div class="bar">
+    <button class="primary" id="save">保存并应用</button>
+    <button id="reload">放弃修改</button>
+    <span id="msg"></span>
+  </div>
+  <div class="hint" id="statusLine"></div>
+</div>
+
+<div class="mask" id="envMask">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="envTitle">
+    <h3 id="envTitle">添加项目环境</h3>
+    <div class="dsub">将新增一条请求头规则：<code>X-Biz-Info: mc-sys-aenv=&lt;环境标&gt;</code>，其中 <code>${环境标}</code> 会替换成你填写的环境标。<br>请求时还会自动附加 <code>Eagleeye-Userdata: scm_project=&lt;环境标&gt;</code>，它不会显示在规则列表里。</div>
+    <div class="field">
+      <label for="envTag">环境标</label>
+      <input type="text" id="envTag" placeholder="例如 dev / test / staging / gray" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="envDesc">备注信息（可选）</label>
+      <input type="text" id="envDesc" placeholder="例如：联调环境，后端 12 月灰度" autocomplete="off">
+    </div>
+    <div class="field">
+      <label class="switch"><input type="checkbox" id="envEnabled" checked> 启用这条规则</label>
+    </div>
+    <div class="dmsg" id="envMsg"></div>
+    <div class="dactions">
+      <button id="envCancel">取消</button>
+      <button class="primary" id="envSave">保存</button>
+    </div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script src="options.js"></script>
+</body></html>
