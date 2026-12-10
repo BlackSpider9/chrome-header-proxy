@@ -69,10 +69,18 @@ function paint() {
     $("redirect").textContent = redirectOn + " 条" + (redirectOff ? "（失效 " + redirectOff + "）" : "");
     $("redirect").className = redirectOn ? "on" : "";
   }
+  // 方案停用时，资源代理开关一律灰显且禁用，避免误操作
   const rt = $("redirectToggle");
   rt.textContent = rOn ? "开" : "关";
-  rt.className = "sw" + (rOn ? " on" : "");
-  rt.title = rOn ? "资源代理：已开启（点击关闭，仅影响 URL 替换）" : "资源代理：已关闭（点击开启，仅影响 URL 替换）";
+  if (!on) {
+    rt.className = "sw" + (rOn ? " on" : "") + " disabled";
+    rt.disabled = true;
+    rt.title = "方案已停用，资源代理开关不可操作";
+  } else {
+    rt.className = "sw" + (rOn ? " on" : "");
+    rt.disabled = false;
+    rt.title = rOn ? "资源代理：已开启（点击关闭，仅影响 URL 替换）" : "资源代理：已关闭（点击开启，仅影响 URL 替换）";
+  }
 
   const offHeaders = (prof.headers || []).filter(function (h) { return h.name && h.enabled === false; }).length;
   const offCount = offHeaders + redirectAll.filter(function (r) { return r.enabled === false; }).length;
@@ -242,6 +250,7 @@ $("redirectToggle").addEventListener("click", async function (e) {
   if (!state) return;
   const cfg = state.config;
   const prof = cfg.profiles[cfg.activeProfile];
+  if (!prof.enabled) return;   // 方案停用时不响应
   try {
     await send({ type: "setRedirectEnabled", enabled: prof.redirectEnabled === false });
     await refresh();
